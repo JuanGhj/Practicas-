@@ -1,0 +1,2 @@
+Correcciones al editor de texto:
+es necesario colocar un aviso para hacer saber al usuario cuando un string que se desea sustituir no fue encontrada, y en caso de no haberse encontrado, que el programa no entre en el bucle de sustitución
