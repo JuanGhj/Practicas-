@@ -21,8 +21,8 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{17eee187-03a8-414f-abf4-c77405f57faa}</ProjectGuid>
-    <RootNamespace>divisionmodular</RootNamespace>
+    <ProjectGuid>{45158bc6-f3fc-402a-8bfa-c9d1c0a8a3b9}</ProjectGuid>
+    <RootNamespace>modulos</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -111,7 +111,6 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -140,11 +139,11 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="estudiantes.c" />
     <ClCompile Include="main.c" />
-    <ClCompile Include="tarea.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="tarea.h" />
+    <ClInclude Include="estudiantes.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
