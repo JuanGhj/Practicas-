@@ -1,2 +1,2 @@
 # Practicas-
-Repositorio de practicas de C++
+Repositorio de practicas de C/C++ 
