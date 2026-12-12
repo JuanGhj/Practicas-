@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="lista-enlazada.c">
+    <ClCompile Include="lists-enlasada.c">
       <Filter>Archivos de origen</Filter>
     </ClCompile>
   </ItemGroup>
