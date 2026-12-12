@@ -82,6 +82,20 @@ void menu(){
 	printf("2_Imprimir\n");
 	printf("3_Vaciar lista\n");
 	printf("4_Agregar un elemento al final de la lista\n");
+	printf("5_Contar nodos\n");
+}
+int contarNodos(Nodo**p) {
+	Nodo* actual;
+	int contador = 1;
+	actual = *p;
+	if (*p == NULL){ // se da en caso de que la lista este vacia (Por ejemplo recien vaciada)
+		return 0;
+		}
+	while (actual->siguiente != NULL) {
+		actual = actual->siguiente;
+		contador++;
+	}
+	return contador;
 }
 int main(void)
 {
@@ -123,6 +137,9 @@ int main(void)
 			printf("\nIngresar un nuevo valor: ");
 			pedirValor(&valor);
 			agregarAlFinal(&cabeza, valor);
+		};break;
+		case 5: {
+			printf("Se tienen %d nodos", contarNodos(&cabeza));
 		};break;
 		default:
 		{
