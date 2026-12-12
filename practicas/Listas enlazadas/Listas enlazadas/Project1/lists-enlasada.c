@@ -21,7 +21,7 @@ void imprimirLista(Nodo* lista)
 		printf("%d ->", actual->valor);
 		actual = actual->siguiente;
 	}
-	printf(" NULL");
+	printf(" NULL\n");
 }
 void agregarElemento(Nodo** p, int valor)
 {
@@ -48,14 +48,13 @@ void liberarMemoria(Nodo** p)
 	while (actual != NULL) {
 		Nodo* siguiente = actual->siguiente;
 		free(actual); // libero memoria del nodo ya copiado
-		actual = siguiente;
+		actual = siguiente; // Luego de liberar el nodo al que apunta actual, la variable actual pocede a apuntar al siguiente elemnto
 	}
 	*p = NULL; // no es necesario pero es una buena practica
 }
 
 void agregarAlFinal(Nodo** p, int valor) {
 	Nodo* temp;
-	Nodo* actual;
 	temp = (Nodo*)malloc(sizeof(Nodo)); // Pido memeoria para 1 nodo con malloc
 	if (temp == NULL) {
 		printf("Error al asignar memoria\n");
@@ -63,6 +62,7 @@ void agregarAlFinal(Nodo** p, int valor) {
 	}
 	temp->siguiente = NULL;
 	temp->valor = valor;
+	Nodo* actual;
 	actual = *p;
 
 	if (*p == NULL) {
@@ -81,9 +81,9 @@ void menu(){
 	printf("1_Agregar un elemento al inicio de la lista\n");
 	printf("2_Imprimir\n");
 	printf("3_Vaciar lista\n");
-	printf("1_Agregar un elemento al final de la lista\n");
+	printf("4_Agregar un elemento al final de la lista\n");
 }
-main(void)
+int main(void)
 {
 	Nodo* cabeza;
 	int valor;
