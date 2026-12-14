@@ -70,12 +70,33 @@ void extraerAlumnos() {
 }
 void agregarAlumno()
 {
+    FILE* entrada = NULL;
+    Alumno alumno; // eleemnto de tipo <Alumno> para levantar en RAM un nuevo alumno y agregarlo al archivo binario
+    entrada = fopen(ENTRADA, "ab+"); // apertura en modo apend binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END);
+    printf("\nIngresar datos del nuevo alumno\n");
+    printf("\nId:  ");
+    scanf("%d", &alumno.id);
+    printf("\nNombre:  ");
+    scanf("%29s", alumno.nombre);
+    printf("\nPromedio:  ");
+    scanf("%f", &alumno.promedio);
+    printf("\nIngreso\nDia:  ");
+    scanf("%d", &alumno.ingreso.dia);
+    printf("\nMes:  ");
+    scanf("%d", &alumno.ingreso.mes);
+    printf("\nA%co:  ", 164);
+    scanf("%d", &alumno.ingreso.anio);
 
-
-
-    // Notas: Abrir el archivo en modo ab, no hace falta pedir memoria, con un unico elemento es suficiente para levantan enel buffer y usar el fwrite
+    fwrite(&alumno, sizeof(Alumno), 1, entrada);
+    fclose(entrada);
 }
 int main(void) {
     extraerAlumnos();
+    agregarAlumno();
     return 0;
 }
