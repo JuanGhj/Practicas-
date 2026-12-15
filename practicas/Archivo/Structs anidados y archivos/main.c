@@ -35,18 +35,12 @@ typedef struct {
     float promedio;
     Fecha ingreso;
 } Alumno;
-void imprimirAlumnos(Alumno* p, int cantidad) // Como solo imprime,  no hace falta pasar doble puntero
+void imprimirAlumnos() // Como solo imprime,  no hace falta pasar doble puntero
 {
     int i = 0;
-    printf("\nAlumnos\n Id      Nombre     promedio     Ingreso   \n\n");
-    for (i = 0;i < cantidad;i++) {
-        printf("%3d   %9s   %7.2f       %d/%d/%d\n", p[i].id, p[i].nombre, p[i].promedio, p[i].ingreso.dia, p[i].ingreso.mes, p[i].ingreso.anio);
-    }
-}
-void extraerAlumnos() {
-    FILE* entrada=NULL;
-    Alumno* alumnos=NULL; // Variable de tipo alumno con caracter de puntero,  para posteriormente pedir memoria y que tenga el caracter de arreglo 
     int cantidad = 0;
+    FILE* entrada = NULL;
+    Alumno* alumnos = NULL; // Variable de tipo alumno con caracter de puntero,  para posteriormente pedir memoria y que tenga el caracter de arreglo 
     entrada = fopen(ENTRADA, "rb"); // -> Apertura del archivo en modo lecttura para levantar el contenido en RAM e imprimir por consola
     if (entrada == NULL) {
         printf("\nError al abrir el archivo binario de entrada\n");
@@ -63,8 +57,11 @@ void extraerAlumnos() {
     }
     //-------------Levanto el archivo en RAM--------//
     fread(alumnos, sizeof(Alumno), cantidad, entrada);
-    imprimirAlumnos(alumnos, cantidad);
-                            
+    //-------------------Imprimo--------------------//
+    printf("\nAlumnos\n Id      Nombre     promedio     Ingreso   \n\n");
+    for (i = 0;i < cantidad;i++) {
+        printf("%3d   %9s   %7.2f       %d/%d/%d\n", alumnos[i].id, alumnos[i].nombre, alumnos[i].promedio, alumnos[i].ingreso.dia, alumnos[i].ingreso.mes, alumnos[i].ingreso.anio);
+    }
     fclose(entrada);   //Cierro archivos y libero memoria
     free(alumnos);
 }
@@ -95,8 +92,207 @@ void agregarAlumno()
     fwrite(&alumno, sizeof(Alumno), 1, entrada);
     fclose(entrada);
 }
+int buscarPorId(int clave)
+{
+    int i = 0;
+    int cantidad = 0;
+    Alumno* alumnos=NULL; 
+    FILE* entrada = NULL;
+    entrada = fopen(ENTRADA, "rb+"); // apertura en modo lectura binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END); // coloco el puntero al final del archivo para calcular la cantidad de alumnos
+    cantidad = ftell(entrada) / sizeof(Alumno); 
+    // pido memoria sabiendo la cantidad de contactos para levantarlos en RAM
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asiganar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_SET); // posiciono el puntero al inicio del archivo para leerlo
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+    for (i = 0;i < cantidad;i++) {
+        if (alumnos[i].id == clave) {
+            fclose(entrada); // en caso de ser encontrado el alumno, libero memoria y cierro los archivos
+            free(alumnos);
+            return i;
+        }
+    }
+    fclose(entrada); // en caso de no ser encontrado el alumno, libero memoria y cierro los archivos
+    free(alumnos);
+    return -1;
+}
+
+//------------------------------------------------------------------------------------------------
+
+
+
+int buscarPorNombre(char clave[NCHAR])
+{
+    int i = 0;
+    int cantidad = 0;
+    Alumno* alumnos = NULL;
+    FILE* entrada = NULL;
+    entrada = fopen(ENTRADA, "rb+"); // apertura en modo lectura binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END); // coloco el puntero al final del archivo para calcular la cantidad de alumnos
+    cantidad = ftell(entrada) / sizeof(Alumno);
+    // pido memoria sabiendo la cantidad de contactos para levantarlos en RAM
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asiganar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_SET); // posiciono el puntero al inicio del archivo para leerlo
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+    for (i = 0;i < cantidad;i++) {
+        if (strcmp(alumnos[i].nombre, clave)==0) {
+            fclose(entrada);
+            free(alumnos);
+            return i;
+        }
+    }
+    fclose(entrada);
+    free(alumnos);
+    return -1;
+}
+
+
+
+
+
+
+//------------------------------------------------------------------------------------------------
+
+
+void iprimirCoincidencia(int hallado) {
+    int i = 0;
+    int cantidad = 0;
+    FILE* entrada = NULL;
+    Alumno* alumnos = NULL; // Variable de tipo alumno con caracter de puntero,  para posteriormente pedir memoria y que tenga el caracter de arreglo 
+    entrada = fopen(ENTRADA, "rb"); // -> Apertura del archivo en modo lecttura para levantar el contenido en RAM e imprimir por consola
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario de entrada\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END); // Coloco el puntero en el final para calcular la cantidad de elemntos
+    cantidad = ftell(entrada) / sizeof(Alumno);
+    fseek(entrada, 0l, SEEK_SET); // Coloco el puntero al inicio
+    // ---------- Pido Memoria--------//
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asignar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    //-------------Levanto el archivo en RAM--------//
+    printf("Concidencia: ");
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+    //-------------------Imprimo--------------------//
+        printf("%3d   %9s   %7.2f       %d/%d/%d\n", alumnos[hallado].id, alumnos[hallado].nombre, alumnos[hallado].promedio, alumnos[hallado].ingreso.dia, alumnos[hallado].ingreso.mes, alumnos[hallado].ingreso.anio);
+   
+    fclose(entrada);   //Cierro archivos y libero memoria
+    free(alumnos);
+
+}
 int main(void) {
-    extraerAlumnos();
-    agregarAlumno();
+    int opcion = 0;
+    do {
+        {
+            printf("\nSellecione:\n");
+            printf("0 para salir\n");
+            printf("1 para agregar un alumno\n");
+            printf("2 para imprimir los alumnos existentes\n");
+            printf("3 para buscar un alumno\n");
+            printf("4 para eliminar un alumno\n");
+        }
+        scanf("%d", &opcion);
+        switch (opcion) {
+        case 0: {
+            printf("\nPrograma finalizado\n");
+        };break;
+        case 1: {
+            agregarAlumno();
+        };break;
+
+        case 2: {
+            imprimirAlumnos();
+        };break;
+        case 3: {
+            int opcion1 = 0;
+            int buscar = 0;
+            int hallado = 0;
+            char clave[NCHAR];
+            printf("Desea buscar un alumno por Id(1) o por nombre (2)\n");
+            scanf("%d", &opcion1);
+            switch (opcion1) {
+            case 1: {
+                printf("Ingrese un id para comenzar la busqueda:  ");
+                scanf("%d", &buscar);
+                hallado = buscarPorId(buscar);
+                if (hallado != -1) {
+                    iprimirCoincidencia(hallado);
+                }
+                else {
+                    printf("\nAlumno con Id: %d no encontrado", buscar);
+                }
+            };break;
+            case 2: {
+                printf("Ingrese un nombre para comenzar la busqueda:  ");
+                scanf("%29s", clave);
+                hallado = buscarPorNombre(clave);
+                if (hallado != -1) {
+                    iprimirCoincidencia(hallado);
+                }
+                else {
+                    printf("\nAlumno \"%s\" no encontrado", clave);
+
+                }
+            }
+            };break;
+        case 4: {
+            int opcion2 = 0;
+            int eliminado1 = 0;
+            char nombre[NCHAR];
+            int eliminar = 0;
+            printf("Eliminar Por nombre (0) o por Id (1)\n");
+            scanf("%d", &opcion2);
+            switch (opcion2) {
+            case 0: {
+                printf("\nIngrese un nombre para eliminar el alumno:  ");
+                scanf("%29s", nombre);
+            };break;
+            case 1: {
+                printf("\nIngrese un id para eliminar el alumno:  ");
+                scanf("%d", eliminar);
+                eliminar = buscarPorId(eliminar);
+            };break;
+            default: {
+                printf("\nOpcion invalida\n");
+            };break;
+            }
+        }
+        default: {
+            printf("\nOpcion invalida\n");
+        };break;
+        }
+
+        }
+    } while (opcion != 0);
+    //  agregarAlumno();
     return 0;
 }
+
+
+// Notas a tener en cuenta:
+/*
+
+# Falta que no discrimine entra mayuscular y minuscular --> en las fuciones de busqueda por id y por nombre
+# falta la funcion para eliminar
+# se pueden agregar mas funciones como generar un archivo ordenado por notas, o sobreescribir el existente
+
+*/
