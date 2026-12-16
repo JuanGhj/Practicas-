@@ -15,7 +15,7 @@ Después, agrega un alumno nuevo al final del archivo sin borrar los registros e
 
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
-#include<stdlib.h>
+#include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #define NCHAR 30
@@ -96,7 +96,7 @@ int buscarPorId(int clave)
 {
     int i = 0;
     int cantidad = 0;
-    Alumno* alumnos=NULL; 
+    Alumno* alumnos = NULL;
     FILE* entrada = NULL;
     entrada = fopen(ENTRADA, "rb+"); // apertura en modo lectura binaria
     if (entrada == NULL) {
@@ -104,7 +104,7 @@ int buscarPorId(int clave)
         exit(EXIT_FAILURE);
     }
     fseek(entrada, 0l, SEEK_END); // coloco el puntero al final del archivo para calcular la cantidad de alumnos
-    cantidad = ftell(entrada) / sizeof(Alumno); 
+    cantidad = ftell(entrada) / sizeof(Alumno);
     // pido memoria sabiendo la cantidad de contactos para levantarlos en RAM
     alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
     if (alumnos == NULL) {
@@ -124,18 +124,17 @@ int buscarPorId(int clave)
     free(alumnos);
     return -1;
 }
-
 //------------------------------------------------------------------------------------------------
-
-
-
 int buscarPorNombre(char clave[NCHAR])
 {
     int i = 0;
+    int j = 0;
     int cantidad = 0;
+    char copia1[NCHAR]; // -> variable auxiliar para pasar la clave a minusculas
+    char copia2[NCHAR];
     Alumno* alumnos = NULL;
     FILE* entrada = NULL;
-    entrada = fopen(ENTRADA, "rb+"); // apertura en modo lectura binaria
+    entrada = fopen(ENTRADA, "rb"); // apertura en modo lectura binaria
     if (entrada == NULL) {
         printf("\nError al abrir el archivo binario en modo ab\n");
         exit(EXIT_FAILURE);
@@ -150,8 +149,24 @@ int buscarPorNombre(char clave[NCHAR])
     }
     fseek(entrada, 0l, SEEK_SET); // posiciono el puntero al inicio del archivo para leerlo
     fread(alumnos, sizeof(Alumno), cantidad, entrada);
+
+    strcpy(copia1, clave); // copio la clave
+    i = 0;
+    while (copia1[i] != '\0') {
+        copia1[i] = tolower(copia1[i]);
+        i++;
+    }
+    copia1[i] = '\0'; // Agrego el terminador a mano
+
     for (i = 0;i < cantidad;i++) {
-        if (strcmp(alumnos[i].nombre, clave)==0) {
+        strcpy(copia2,alumnos[i].nombre); // Copia de los nombre de arreglo
+        j = 0;
+        while (copia2[j]!='\0') {
+            copia2[j] = tolower(copia2[j]);
+            j++;
+        }
+        copia2[j] = '\0'; // agrego el terminador a mano
+        if (strcmp(copia2, copia1)==0) {
             fclose(entrada);
             free(alumnos);
             return i;
@@ -250,7 +265,6 @@ int main(void) {
                 }
                 else {
                     printf("\nAlumno \"%s\" no encontrado", clave);
-
                 }
             }
             };break;
@@ -293,6 +307,6 @@ int main(void) {
 
 # Falta que no discrimine entra mayuscular y minuscular --> en las fuciones de busqueda por id y por nombre
 # falta la funcion para eliminar
-# se pueden agregar mas funciones como generar un archivo ordenado por notas, o sobreescribir el existente
+# se pueden agregar mas funciones como generar un archivo ordenado por notas, o sobreescribir el existente  
 
 */
