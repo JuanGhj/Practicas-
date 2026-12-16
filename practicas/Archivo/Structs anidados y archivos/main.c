@@ -247,6 +247,99 @@ void eliminarAlumno(int eliminar) {
     printf("\nAlumno eliminado con exito\n");
 }
 
+volatile ordenarPorId() { // Esta funcion sirve para mantener un orden (1-99),  al eliminar o agregar un nuevo alumno
+    //-----------------------------------------------------------------------------------------> Levanto el archivo binario
+    Alumno* alumnos = NULL;
+    FILE* entrada = NULL;
+    int cantidad = 0;
+    int i = 0;
+    entrada = fopen(ENTRADA, "rb"); // apertura en modo lectura binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END); // coloco el puntero al final del archivo para calcular la cantidad de alumnos
+    cantidad = ftell(entrada) / sizeof(Alumno);
+    // pido memoria sabiendo la cantidad de contactos para levantarlos en RAM
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asiganar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_SET); // posiciono el puntero al inicio del archivo para leerlo
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+    //-----------------------------------------------------------------------------------------> Ordenación
+    int pasada = 0;
+    int j = 0;
+    Alumno temp;
+    for (pasada = 0;pasada < cantidad;pasada++) {
+        temp = alumnos[pasada];
+        j = pasada - 1;
+        while (j >= 0 && temp.id < alumnos[j].id) {
+            alumnos[j+1] = alumnos[j];
+            j--;
+      }
+        alumnos[j + 1] = temp;
+    }
+    fclose(entrada);
+    entrada = fopen(ENTRADA, "wb");
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario de entrada en modo escritura\n");
+        exit(EXIT_FAILURE);
+    }
+    fwrite(alumnos, sizeof(Alumno), cantidad, entrada);
+
+    fclose (entrada);
+    free(alumnos);
+}
+
+volatile ordenarPorNotas() { // Esta funcion sirve para mantener un orden (1-99),  al eliminar o agregar un nuevo alumno
+    //-----------------------------------------------------------------------------------------> Levanto el archivo binario
+    Alumno* alumnos = NULL;
+    FILE* salida = NULL;
+    FILE* entrada = NULL;
+    int cantidad = 0;
+    int i = 0;
+    entrada = fopen(ENTRADA, "rb"); // apertura en modo lectura binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END); // coloco el puntero al final del archivo para calcular la cantidad de alumnos
+    cantidad = ftell(entrada) / sizeof(Alumno);
+    // pido memoria sabiendo la cantidad de contactos para levantarlos en RAM
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asiganar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_SET); // posiciono el puntero al inicio del archivo para leerlo
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+    //-----------------------------------------------------------------------------------------> Ordenación
+    int pasada = 0;
+    int j = 0;
+    Alumno temp;
+    for (pasada = 0;pasada < cantidad;pasada++) {
+        temp = alumnos[pasada];
+        j = pasada - 1;
+        while (j >= 0 && temp.promedio > alumnos[j].promedio) {
+            alumnos[j + 1] = alumnos[j];
+            j--;
+        }
+        alumnos[j + 1] = temp;
+    }
+    fclose(entrada);
+    salida = fopen(SALIDA, "wb");
+    if (salida == NULL) {
+        printf("\nError al abrir el archivo binario de entrada en modo escritura\n");
+        exit(EXIT_FAILURE);
+    }
+    fwrite(alumnos, sizeof(Alumno), cantidad, salida);
+
+    fclose(salida);
+    free(alumnos);
+}
+
 int main(void) {
     int opcion = 0;
     do {
@@ -257,6 +350,7 @@ int main(void) {
             printf("2 para imprimir los alumnos existentes\n");
             printf("3 para buscar un alumno\n");
             printf("4 para eliminar un alumno\n");
+            printf("5 para ordenar por notas y pasar a otro archivo binario\n");
         }
         scanf("%d", &opcion);
         switch (opcion) {
@@ -265,6 +359,7 @@ int main(void) {
         };break;
         case 1: {
             agregarAlumno();
+            ordenarPorId();
         };break;
 
         case 2: {
@@ -315,6 +410,7 @@ int main(void) {
                 eliminado = buscarPorNombre(nombre);
                 if (eliminado != -1) {
                     eliminarAlumno(eliminado);
+                    ordenarPorId();
                 }
                 else {
                     printf("\nAlumno %s no encontrado\n", nombre);
@@ -326,6 +422,7 @@ int main(void) {
                 eliminado = buscarPorId(eliminar);
                 if (eliminado != -1) {
                     eliminarAlumno(eliminado);
+                    ordenarPorId();
                 }
                 else {
                     printf("Alumno con Id: %d no encontrado", eliminar);
@@ -338,6 +435,9 @@ int main(void) {
         };break;
         default: {
             printf("\nOpcion invalida\n");
+        };break;
+        case 5: {
+            ordenarPorNotas();
         };break;
         }
         }
