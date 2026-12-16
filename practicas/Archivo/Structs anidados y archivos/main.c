@@ -176,15 +176,7 @@ int buscarPorNombre(char clave[NCHAR])
     free(alumnos);
     return -1;
 }
-
-
-
-
-
-
 //------------------------------------------------------------------------------------------------
-
-
 void iprimirCoincidencia(int hallado) {
     int i = 0;
     int cantidad = 0;
@@ -214,6 +206,47 @@ void iprimirCoincidencia(int hallado) {
     free(alumnos);
 
 }
+void eliminarAlumno(int eliminar) {
+    //-----------------------------------------------------------------------------------------> Levanto el archivo binario
+    Alumno* alumnos = NULL;
+    FILE* entrada = NULL;
+    int cantidad = 0;
+    int i = 0;
+    entrada = fopen(ENTRADA, "rb"); // apertura en modo lectura binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END); // coloco el puntero al final del archivo para calcular la cantidad de alumnos
+    cantidad = ftell(entrada) / sizeof(Alumno);
+    // pido memoria sabiendo la cantidad de contactos para levantarlos en RAM
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asiganar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_SET); // posiciono el puntero al inicio del archivo para leerlo
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+    //-----------------------------------------------------------------------------------------
+
+    for (i = eliminar; i < cantidad; i++) {
+        alumnos[i] = alumnos[i + 1];
+    }
+    cantidad=cantidad-1; // los ultimos elementos son iguales,  debo restar un elemento para que estos nos se repitan,  ademas de que al eliminar un elemnto de la lista,  debe haber una reduccion
+    fclose(entrada);
+    entrada = fopen(ENTRADA, "wb");
+    if(entrada==NULL){
+        printf("\nError al abrir el archivo binario de entrada en odo escritura binaria\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_SET);
+    fwrite(alumnos, sizeof(Alumno), cantidad, entrada); // Sobreescritura del archivo binario
+    //-----------Cierro el archivo y librero memoria-------//
+    free(alumnos);
+    fclose(entrada);
+    printf("\nAlumno eliminado con exito\n");
+}
+
 int main(void) {
     int opcion = 0;
     do {
@@ -270,7 +303,7 @@ int main(void) {
             };break;
         case 4: {
             int opcion2 = 0;
-            int eliminado1 = 0;
+            int eliminado = 0;
             char nombre[NCHAR];
             int eliminar = 0;
             printf("Eliminar Por nombre (0) o por Id (1)\n");
@@ -279,22 +312,34 @@ int main(void) {
             case 0: {
                 printf("\nIngrese un nombre para eliminar el alumno:  ");
                 scanf("%29s", nombre);
+                eliminado = buscarPorNombre(nombre);
+                if (eliminado != -1) {
+                    eliminarAlumno(eliminado);
+                }
+                else {
+                    printf("\nAlumno %s no encontrado\n", nombre);
+                }
             };break;
             case 1: {
                 printf("\nIngrese un id para eliminar el alumno:  ");
-                scanf("%d", eliminar);
-                eliminar = buscarPorId(eliminar);
+                scanf("%d", &eliminar);
+                eliminado = buscarPorId(eliminar);
+                if (eliminado != -1) {
+                    eliminarAlumno(eliminado);
+                }
+                else {
+                    printf("Alumno con Id: %d no encontrado", eliminar);
+                }
             };break;
             default: {
                 printf("\nOpcion invalida\n");
             };break;
             }
-        }
+        };break;
         default: {
             printf("\nOpcion invalida\n");
         };break;
         }
-
         }
     } while (opcion != 0);
     //  agregarAlumno();
