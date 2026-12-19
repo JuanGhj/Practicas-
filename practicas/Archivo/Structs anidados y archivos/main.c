@@ -8,7 +8,7 @@
 // Consigna:
 /*
 
-Completa un programa en C que lea los registros de alumnos.dat y muestre cada alumno. 
+Completa un programa en C que lea los registros de alumnos.dat y muestre cada alumno.
 Después, agrega un alumno nuevo al final del archivo sin borrar los registros existentes.
 
 */
@@ -38,7 +38,7 @@ typedef struct {
 } Alumno;
 void exportarAtxt()
 {
-    FILE *salida;
+    FILE* salida;
     salida = fopen(SALIDA2, "w"); // aprwetura del archivo en modo escritura (permite la sobreescritura para podes esitar todos los alumnos)
     if (salida == NULL) {
         printf("\nError al abrir el archivo de salida txt en modo escritura\n");
@@ -104,11 +104,6 @@ void imprimirAlumnos() // Como solo imprime,  no hace falta pasar doble puntero
     fclose(entrada);   //Cierro archivos y libero memoria
     free(alumnos);
 }
-void volverApedirId(int *id) // lo apso por referencia para que la fucion pueda editar su valor
-{
-    printf("\nId repetido, vuelva a ingresar el id:  ");
-    scanf("%d", id);
-}
 void agregarAlumno()
 {
     FILE* entrada = NULL;
@@ -122,10 +117,6 @@ void agregarAlumno()
     printf("\nIngresar datos del nuevo alumno\n");
     printf("\nId:  ");
     scanf("%d", &alumno.id);
-    while (buscarPorId(alumno.id) != -1) {
-        volverApedirId(&alumno.id);
-     //   buscarPorId(alumno.id); // -->  La linea se debe repetir ya que de lo contario nuca se sale del bucle while 
-    }
     printf("\nNombre:  ");
     scanf("%29s", alumno.nombre);
     printf("\nPromedio:  ");
@@ -207,14 +198,14 @@ int buscarPorNombre(char clave[NCHAR])
     copia1[i] = '\0'; // Agrego el terminador a mano
 
     for (i = 0;i < cantidad;i++) {
-        strcpy(copia2,alumnos[i].nombre); // Copia de los nombre de arreglo
+        strcpy(copia2, alumnos[i].nombre); // Copia de los nombre de arreglo
         j = 0;
-        while (copia2[j]!='\0') {
+        while (copia2[j] != '\0') {
             copia2[j] = tolower(copia2[j]);
             j++;
         }
         copia2[j] = '\0'; // agrego el terminador a mano
-        if (strcmp(copia2, copia1)==0) {
+        if (strcmp(copia2, copia1) == 0) {
             fclose(entrada);
             free(alumnos);
             return i;
@@ -248,8 +239,8 @@ void iprimirCoincidencia(int hallado) {
     printf("Concidencia: ");
     fread(alumnos, sizeof(Alumno), cantidad, entrada);
     //-------------------Imprimo--------------------//
-        printf("%3d   %9s   %7.2f       %d/%d/%d\n", alumnos[hallado].id, alumnos[hallado].nombre, alumnos[hallado].promedio, alumnos[hallado].ingreso.dia, alumnos[hallado].ingreso.mes, alumnos[hallado].ingreso.anio);
-   
+    printf("%3d   %9s   %7.2f       %d/%d/%d\n", alumnos[hallado].id, alumnos[hallado].nombre, alumnos[hallado].promedio, alumnos[hallado].ingreso.dia, alumnos[hallado].ingreso.mes, alumnos[hallado].ingreso.anio);
+
     fclose(entrada);   //Cierro archivos y libero memoria
     free(alumnos);
 
@@ -280,10 +271,10 @@ void eliminarAlumno(int eliminar) {
     for (i = eliminar; i < cantidad; i++) {
         alumnos[i] = alumnos[i + 1];
     }
-    cantidad=cantidad-1; // los ultimos elementos son iguales,  debo restar un elemento para que estos nos se repitan,  ademas de que al eliminar un elemnto de la lista,  debe haber una reduccion
+    cantidad = cantidad - 1; // los ultimos elementos son iguales,  debo restar un elemento para que estos nos se repitan,  ademas de que al eliminar un elemnto de la lista,  debe haber una reduccion
     fclose(entrada);
     entrada = fopen(ENTRADA, "wb");
-    if(entrada==NULL){
+    if (entrada == NULL) {
         printf("\nError al abrir el archivo binario de entrada en odo escritura binaria\n");
         exit(EXIT_FAILURE);
     }
@@ -324,9 +315,9 @@ volatile ordenarPorId() { // Esta funcion sirve para mantener un orden (1-99),  
         temp = alumnos[pasada];
         j = pasada - 1;
         while (j >= 0 && temp.id < alumnos[j].id) {
-            alumnos[j+1] = alumnos[j];
+            alumnos[j + 1] = alumnos[j];
             j--;
-      }
+        }
         alumnos[j + 1] = temp;
     }
     fclose(entrada);
@@ -337,7 +328,7 @@ volatile ordenarPorId() { // Esta funcion sirve para mantener un orden (1-99),  
     }
     fwrite(alumnos, sizeof(Alumno), cantidad, entrada);
 
-    fclose (entrada);
+    fclose(entrada);
     free(alumnos);
 }
 
