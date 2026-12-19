@@ -104,6 +104,11 @@ void imprimirAlumnos() // Como solo imprime,  no hace falta pasar doble puntero
     fclose(entrada);   //Cierro archivos y libero memoria
     free(alumnos);
 }
+void volverApedirId(int *id) // lo apso por referencia para que la fucion pueda editar su valor
+{
+    printf("\nId repetido, vuelva a ingresar el id:  ");
+    scanf("%d", id);
+}
 void agregarAlumno()
 {
     FILE* entrada = NULL;
@@ -117,6 +122,10 @@ void agregarAlumno()
     printf("\nIngresar datos del nuevo alumno\n");
     printf("\nId:  ");
     scanf("%d", &alumno.id);
+    while (buscarPorId(alumno.id) != -1) {
+        volverApedirId(&alumno.id);
+     //   buscarPorId(alumno.id); // -->  La linea se debe repetir ya que de lo contario nuca se sale del bucle while 
+    }
     printf("\nNombre:  ");
     scanf("%29s", alumno.nombre);
     printf("\nPromedio:  ");
