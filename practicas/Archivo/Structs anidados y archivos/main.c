@@ -21,6 +21,7 @@ Después, agrega un alumno nuevo al final del archivo sin borrar los registros e
 #define NCHAR 30
 #define ENTRADA "alumnos.bin"
 #define SALIDA "alumnos-ordenados.bin"
+#define SALIDA2 "Alumnos.txt"
 
 
 typedef struct {
@@ -35,6 +36,44 @@ typedef struct {
     float promedio;
     Fecha ingreso;
 } Alumno;
+void exportarAtxt()
+{
+    FILE *salida;
+    salida = fopen(SALIDA2, "w"); // aprwetura del archivo en modo escritura (permite la sobreescritura para podes esitar todos los alumnos)
+    if (salida == NULL) {
+        printf("\nError al abrir el archivo de salida txt en modo escritura\n");
+        exit(EXIT_FAILURE);
+    }
+
+    //-----------------------------------------------------------------------------------------> Levanto el archivo binario
+    Alumno* alumnos = NULL;
+    FILE* entrada = NULL;
+    int cantidad = 0;
+    int i = 0;
+    entrada = fopen(ENTRADA, "rb"); // apertura en modo lectura binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END); // coloco el puntero al final del archivo para calcular la cantidad de alumnos
+    cantidad = ftell(entrada) / sizeof(Alumno);
+    // pido memoria sabiendo la cantidad de contactos para levantarlos en RAM
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asiganar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_SET); // posiciono el puntero al inicio del archivo para leerlo
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+    //-----------------------------------------------------------------------------------------
+    fclose(entrada);
+    for (i = 0;i < cantidad;i++) {
+        fprintf(salida, "%d %s %.2f %d %d %d\n", alumnos[i].id, alumnos[i].nombre, alumnos[i].promedio, alumnos[i].ingreso.dia, alumnos[i].ingreso.mes, alumnos[i].ingreso.anio); // exporto en el txt los alumnos levantados en ram
+    }
+    printf("\nArchivo de texto creado con exito\n");
+    fclose(salida);
+    free(alumnos);
+}
 void imprimirAlumnos() // Como solo imprime,  no hace falta pasar doble puntero
 {
     int i = 0;
@@ -351,6 +390,7 @@ int main(void) {
             printf("3 para buscar un alumno\n");
             printf("4 para eliminar un alumno\n");
             printf("5 para ordenar por notas y pasar a otro archivo binario\n");
+            printf("6 para exportar a txt\n");
         }
         scanf("%d", &opcion);
         switch (opcion) {
@@ -433,11 +473,14 @@ int main(void) {
             };break;
             }
         };break;
-        default: {
-            printf("\nOpcion invalida\n");
-        };break;
         case 5: {
             ordenarPorNotas();
+        };break;
+        case 6: {
+            exportarAtxt();
+        };break;
+        default: {
+            printf("\nOpcion invalida\n");
         };break;
         }
         }
@@ -449,9 +492,7 @@ int main(void) {
 
 // Notas a tener en cuenta:
 /*
-
-# Falta que no discrimine entra mayuscular y minuscular --> en las fuciones de busqueda por id y por nombre
-# falta la funcion para eliminar
-# se pueden agregar mas funciones como generar un archivo ordenado por notas, o sobreescribir el existente  
+# considerar hacer una funcion para no tener que escibir siempre lo mismo en cada fucion
+# considerar unua funcion para editar contactos ya existentes
 
 */
