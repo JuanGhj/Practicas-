@@ -104,33 +104,6 @@ void imprimirAlumnos() // Como solo imprime,  no hace falta pasar doble puntero
     fclose(entrada);   //Cierro archivos y libero memoria
     free(alumnos);
 }
-void agregarAlumno()
-{
-    FILE* entrada = NULL;
-    Alumno alumno; // eleemnto de tipo <Alumno> para levantar en RAM un nuevo alumno y agregarlo al archivo binario
-    entrada = fopen(ENTRADA, "ab+"); // apertura en modo apend binaria
-    if (entrada == NULL) {
-        printf("\nError al abrir el archivo binario en modo ab\n");
-        exit(EXIT_FAILURE);
-    }
-    fseek(entrada, 0l, SEEK_END);
-    printf("\nIngresar datos del nuevo alumno\n");
-    printf("\nId:  ");
-    scanf("%d", &alumno.id);
-    printf("\nNombre:  ");
-    scanf("%29s", alumno.nombre);
-    printf("\nPromedio:  ");
-    scanf("%f", &alumno.promedio);
-    printf("\nIngreso\nDia:  ");
-    scanf("%d", &alumno.ingreso.dia);
-    printf("\nMes:  ");
-    scanf("%d", &alumno.ingreso.mes);
-    printf("\nA%co:  ", 164);
-    scanf("%d", &alumno.ingreso.anio);
-
-    fwrite(&alumno, sizeof(Alumno), 1, entrada);
-    fclose(entrada);
-}
 int buscarPorId(int clave)
 {
     int i = 0;
@@ -163,7 +136,46 @@ int buscarPorId(int clave)
     free(alumnos);
     return -1;
 }
+
+void volverApedirId(int *id){
+    printf("\nId repetido\nIngrese un nuevo Id: ");
+    scanf("%d", id);
+
+}
 //------------------------------------------------------------------------------------------------
+void agregarAlumno()
+{
+    FILE* entrada = NULL;
+    int repetido = 0;
+    Alumno alumno; // eleemnto de tipo <Alumno> para levantar en RAM un nuevo alumno y agregarlo al archivo binario
+    entrada = fopen(ENTRADA, "ab+"); // apertura en modo apend binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario en modo ab\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END);
+    printf("\nIngresar datos del nuevo alumno\n");
+    printf("\nId:  ");
+    scanf("%d", &alumno.id);
+   repetido= buscarPorId(alumno.id);
+   while (repetido != -1) { // mientras se halle un id (repetido) se vuelve a pedir id
+       volverApedirId(&alumno.id);
+       repetido = buscarPorId(alumno.id); // necesaria para alterar el valor de la variable "repetido",  sino nunca sale del bucle while
+    }
+    printf("\nNombre:  ");
+    scanf("%29s", alumno.nombre);
+    printf("\nPromedio:  ");
+    scanf("%f", &alumno.promedio);
+    printf("\nIngreso\nDia:  ");
+    scanf("%d", &alumno.ingreso.dia);
+    printf("\nMes:  ");
+    scanf("%d", &alumno.ingreso.mes);
+    printf("\nA%co:  ", 164);
+    scanf("%d", &alumno.ingreso.anio);
+
+    fwrite(&alumno, sizeof(Alumno), 1, entrada);
+    fclose(entrada);
+}
 int buscarPorNombre(char clave[NCHAR])
 {
     int i = 0;
@@ -379,6 +391,59 @@ volatile ordenarPorNotas() { // Esta funcion sirve para mantener un orden (1-99)
     free(alumnos);
 }
 
+
+void editarConatctos(int editar)
+{
+
+    // levanto los contactos existentes
+    int cantidad=0;
+    int i = 0;
+    Alumno *alumnos=NULL; // caracter de puntero, para poder hacer un arreglo
+    FILE* entrada=NULL;
+    entrada = fopen(ENTRADA, "rb"); // apertura en modo lectura binaria
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario\n");
+        exit(EXIT_FAILURE);
+    }
+    fseek(entrada, 0l, SEEK_END);
+    cantidad = ftell(entrada) / sizeof(Alumno); 
+    //fseek(entrada, 0l, SEEK_END);
+    // pido memoria para el areglo dinamico
+    alumnos = (Alumno*)calloc(cantidad, sizeof(Alumno));
+    if (alumnos == NULL) {
+        printf("\nError al asignar memoria dinamica\n");
+        exit(EXIT_FAILURE);
+    }
+    // levanto el archivo binario en Ram 
+    fseek(entrada, 0l, SEEK_SET); // muevo el puntero al inicio del archivo para poder leer todos los elementos
+    fread(alumnos, sizeof(Alumno), cantidad, entrada);
+   
+    fclose(entrada); // cierro y vuelvo a abrir el archivo, pero en modo escritura,  para sobreescribir su contenido
+    entrada = fopen(ENTRADA, "wb"); // apertura en modo escritura binaria para sobreeescribir el archivo ya existente
+    if (entrada == NULL) {
+        printf("\nError al abrir el archivo binario\n");
+        exit(EXIT_FAILURE);
+    }
+    // edito el contacto pasador por parametro
+    printf("\nNuevo Id:  ");
+    scanf("%d", &alumnos[editar].id);
+    printf("\nNuevo Nombre:  ");
+    scanf("%29s",alumnos[editar].nombre);
+    printf("\nNuevo Promedio:  ");
+    scanf("%f", &alumnos[editar].promedio);
+    printf("\nNuevo ingreso:\nDia:   ");
+    scanf("%d", &alumnos[editar].ingreso.dia);
+    printf("\nMes: ");
+    scanf("%d", &alumnos[editar].ingreso.mes);
+    printf("\nA%co ", 164);
+    scanf("%d", &alumnos[editar].ingreso.anio);
+    // paso los alumnos editados en ram, al archivo binario
+    fwrite(alumnos, sizeof(Alumno), cantidad, entrada);
+
+    // librero memoria y cierro los archivso
+    free(alumnos);
+    fclose (entrada);
+}
 int main(void) {
     int opcion = 0;
     do {
@@ -391,6 +456,7 @@ int main(void) {
             printf("4 para eliminar un alumno\n");
             printf("5 para ordenar por notas y pasar a otro archivo binario\n");
             printf("6 para exportar a txt\n");
+            printf("7 para editar un contacto existente\n");
         }
         scanf("%d", &opcion);
         switch (opcion) {
@@ -479,6 +545,19 @@ int main(void) {
         case 6: {
             exportarAtxt();
         };break;
+        case 7: {
+            int editar=0;
+            int hallado = 0;
+            printf("\nQue contacto desa editar\ningrese un id\n");
+            scanf("%d", &editar);
+           hallado= buscarPorId(editar); // verifico que el alumno a editar exista
+           if (hallado != -1) {
+               editarConatctos(hallado); // -> le paso por parametro la ubicacion en el arreglo del contacto a editar
+           }
+           else {
+               printf("\Alumno con Id: %d no hallado\n", editar);
+           }
+        };break;
         default: {
             printf("\nOpcion invalida\n");
         };break;
@@ -493,6 +572,7 @@ int main(void) {
 // Notas a tener en cuenta:
 /*
 # considerar hacer una funcion para no tener que escibir siempre lo mismo en cada fucion
-# considerar unua funcion para editar contactos ya existentes
+
+# no es nesesario pero considerar editar por nombre
 
 */
